@@ -20893,6 +20893,26 @@ body.dk-on #app { visibility: hidden; height: 0; overflow: hidden; padding: 0 !i
 .dk-thanks { height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 0 160px; font-size: 34px; line-height: 1.7; color: #4a4840; }
 .dk-thanks .dk-tmain { color: #1d1d1b; margin-bottom: 30px; }
 
+/* Phones: a bar of thumb-size buttons outside the scaled slide. body[data-phone] is set by fitStage. */
+#dk-phone { display: none; }
+body[data-phone] #dk-phone { position: absolute; display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box;
+  font: 16px Georgia, serif; color: #d9d6cc; }
+body[data-phone="upright"] #dk-phone { left: 0; right: 0; bottom: 0; height: 168px; padding: 0 16px max(12px, env(safe-area-inset-bottom)); flex-wrap: wrap; align-content: center; }
+body[data-phone="sideways"] #dk-phone { right: 0; top: 0; bottom: 0; width: 64px; flex-direction: column; padding: 8px 6px; }
+#dk-phone button { font: 22px Georgia, serif; min-width: 52px; min-height: 48px; border: 1px solid #55534c; border-radius: 8px; background: #2a2a28; color: #fff; }
+body[data-phone="upright"] #dk-phone button.mv { flex: 1 1 38%; }
+#dk-phone .ct { order: 3; min-width: 76px; text-align: center; white-space: nowrap; }
+body[data-phone="sideways"] #dk-phone .ct { min-width: 0; font-size: 13px; }
+#dk-phone .mn { order: 4; }
+#dk-phone .tip { order: 5; font-size: 14px; color: #a9a596; }
+body[data-phone="sideways"] #dk-phone .tip { display: none; }
+html:has(body[data-phone]), body[data-phone] { overscroll-behavior: none; }
+body[data-phone] #dk-viewport { touch-action: manipulation; }
+body[data-phone] #dk-foot #dk-ctrl { visibility: hidden; }
+body[data-phone] #dk-menu .dk-mgrid { columns: 2; }
+body[data-phone] #dk-menu .dk-msec button { font-size: 30px; padding: 12px 6px; }
+body[data-phone] #dk-menu .dk-msec h3, body[data-phone] #dk-menu .dk-mtabs button { font-size: 30px; }
+
 /* Footer: the sections as a strip, the count, and quiet controls. */
 #dk-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; display: flex; align-items: center; gap: 30px; padding: 0 40px 0 56px; }
 #dk-strip { flex: 1; display: flex; gap: 6px; height: 30px; align-items: center; }
@@ -28525,7 +28545,10 @@ function runDeck(command, arg) {
         + '<div id="dk-menu" hidden></div>'
         + '<div id="dk-mthumb" hidden><img alt=""><div></div></div>'
         + '<div id="dk-toast" hidden></div>'
-        + '</div><div id="dk-black" hidden></div>';
+        + '</div><div id="dk-black" hidden></div>'
+        + '<nav id="dk-phone" aria-label="Slide controls"><button type="button" class="mv" data-do="back" aria-label="Back">&#8249;</button>'
+        + '<button type="button" class="mv" data-do="next" aria-label="Next">&#8250;</button><span class="ct"></span>'
+        + '<button type="button" class="mn" data-do="menu" aria-label="Slide menu">&#9776;</button><span class="tip">Turn your phone sideways for a larger slide.</span></nav>';
       document.body.appendChild(root);
       document.body.classList.add('dk-on');
     }
@@ -28566,6 +28589,26 @@ function runDeck(command, arg) {
         if (e.target.closest && e.target.closest('#dk-foot, #dk-menu, #dk-notes, .m3d, a, button, summary, details')) { return; }
         runDeck('next');
       });
+      document.getElementById('dk-phone').addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('button[data-do]') : null;
+        e.stopPropagation();
+        if (b) { runDeck(b.getAttribute('data-do')); }
+      });
+      // A sideways swipe with one finger moves a slide step. Two fingers stay with the browser, for zooming in.
+      (function (host) {
+        var from = null;
+        host.addEventListener('touchstart', function (e) {
+          from = e.touches.length === 1 && !(e.target.closest && e.target.closest('#dk-menu, #dk-notes, #dk-phone, .m3d')) ? e.touches[0] : null;
+        }, { passive: true });
+        host.addEventListener('touchend', function (e) {
+          var to = e.changedTouches[0], dx = from ? to.clientX - from.clientX : 0, dy = from ? to.clientY - from.clientY : 0;
+          from = null;
+          if (window.visualViewport && window.visualViewport.scale > 1.05) { return; }    // zoomed in: a drag looks around the slide
+          if (Math.abs(dx) < 45 || Math.abs(dx) < 1.5 * Math.abs(dy)) { return; }
+          if (e.cancelable) { e.preventDefault(); }
+          runDeck(dx < 0 ? 'next' : 'back');
+        });
+      })(document.getElementById('dk-viewport'));
       document.addEventListener('keydown', function (e) { runDeck('key', e); });
       window.addEventListener('resize', function () { runDeck('resize'); });
     }
@@ -29834,6 +29877,7 @@ function showPosition(s, b, mode) {
     strip.innerHTML = html;
     // The count runs through the talk itself; backup slides are counted on their own.
     var pos = talkPosition(slide);
+    document.querySelector('#dk-phone .ct').textContent = pos.at + ' / ' + pos.total;
     document.getElementById('dk-count').textContent = (pos.backup ? 'Backup ' : '') + pos.at + ' / ' + pos.total
       + (slide.builds.length > 1 ? '  ·  ' + (b + 1) + '/' + slide.builds.length : '');
     document.getElementById('dk-menu').innerHTML = menuHTML(slide.idx);
@@ -32713,9 +32757,15 @@ function fitTour() {
 
 function fitStage() {
   // VIEW: scale the 1920 by 1080 stage to the window, centred, letterboxed (TERMINAL)
-  var st = document.getElementById('dk-stage'), s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  // On a phone the button bar takes a strip below the slide, or beside it when the phone is sideways.
+  var st = document.getElementById('dk-stage'), vw = window.innerWidth, vh = window.innerHeight, s;
+  var phone = window.matchMedia('(pointer: coarse)').matches && Math.min(vw, vh) < 600 ? (vh > vw ? 'upright' : 'sideways') : null;
   if (!st) { return; }
-  st.style.transform = 'translate(' + ((window.innerWidth - 1920 * s) / 2).toFixed(1) + 'px,' + ((window.innerHeight - 1080 * s) / 2).toFixed(1) + 'px) scale(' + s.toFixed(5) + ')';
+  if (phone) { document.body.setAttribute('data-phone', phone); } else { document.body.removeAttribute('data-phone'); }
+  if (phone === 'upright') { vh -= 168; }
+  if (phone === 'sideways') { vw -= 64; }
+  s = Math.min(vw / 1920, vh / 1080);
+  st.style.transform = 'translate(' + ((vw - 1920 * s) / 2).toFixed(1) + 'px,' + ((vh - 1080 * s) / 2).toFixed(1) + 'px) scale(' + s.toFixed(5) + ')';
 }
 
 function toggleOverlay(id, force) {
