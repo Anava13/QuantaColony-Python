@@ -16,14 +16,12 @@ This overview explains how the program is divided, why, and what happens in the 
 ```mermaid
 flowchart TD
     subgraph host[Host modules]
-        shell[Shell]
-        tours[Tours]
+        direction LR
+        shell[Shell] ~~~ tours[Tours]
     end
     subgraph feature[Feature modules]
-        np[New Project]
-        crop[Cropping]
-        det[Colony Detection]
-        stats[Stats]
+        direction LR
+        np[New Project] ~~~ crop[Cropping] ~~~ det[Colony Detection] ~~~ stats[Stats]
     end
     dm[Data manager]
     socket[Add-on socket]
