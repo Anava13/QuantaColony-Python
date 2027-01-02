@@ -71,7 +71,7 @@ Import these from the home page to see finished work: [Crowding](https://github.
 
 ## How to cite
 
-If you use QuantaColony in your work, or build on its code, please cite:
+If you use QuantaColony in your work, please cite:
 
 > Navarro A. (2026). *QuantaColony: Quantitative Analysis of Microbial Colonies and Studies of CST Function at Replication Origins*. Doctoral dissertation, University of California, Riverside. [PDF](https://anava13.github.io/Resume/Alejandro-Navarro-Dissertation.pdf)
 
