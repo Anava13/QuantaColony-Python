@@ -69,6 +69,14 @@ Import these from the home page to see finished work: [Crowding](https://github.
 
 `REFERENCE.md`, inside the source zip, describes every screen, setting, file format and add-on socket.
 
+## How to cite
+
+If you use QuantaColony in your work, or build on its code, please cite:
+
+> Navarro A. (2026). *QuantaColony: Quantitative Analysis of Microbial Colonies and Studies of CST Function at Replication Origins*. Doctoral dissertation, University of California, Riverside. [PDF](https://anava13.github.io/Resume/Alejandro-Navarro-Dissertation.pdf)
+
+[CITATION.cff](CITATION.cff) holds the same citation for reference managers.
+
 ## Who made it
 
 Alejandro Navarro, PhD, a geneticist. QuantaColony began in 2017 as a MATLAB application for my dissertation at UC Riverside. I designed the Python version and led its development, using Claude for AI-directed software development. More of my work is on my [portfolio](https://alejandronavarrogenetics.showit.site).
