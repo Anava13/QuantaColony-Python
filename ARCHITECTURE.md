@@ -1,6 +1,6 @@
 # QuantaColony architecture
 
-This overview explains how the program is divided, why, and what happens in the code when a user finishes a plate. Links open the matching page of the [code explorer](https://anava13.github.io/QuantaColony-Python/QuantaColony-code-explorer.html), where every file and function can be read.
+QuantaColony has to let a person correct every measurement and let someone else check it later. Those two requirements, and the others in the table below, set how the code is divided. Links open the matching page of the [code explorer](https://anava13.github.io/QuantaColony-Python/QuantaColony-code-explorer.html), where every file and function can be read.
 
 ## The requirements behind the structure
 
@@ -106,7 +106,7 @@ On the test image, the Python detection returns the same 33 colonies as the orig
 
 **An add-on** is a separate Python package found at startup. It can add analyses, measures, kinds of variable, photo sources, tools, tours or a whole screen. It can store data in a project file, but only in tables named with its own prefix. An add-on that fails to load is skipped and named, and the program starts without it. [Read the contract](https://anava13.github.io/QuantaColony-Python/QuantaColony-code-explorer.html#file=core:quantacolony/addons/api.py).
 
-The Filamentous Fungi add-on shows how far this goes: it replaces Colony Detection with its own screen for slime molds and fungi, and its measurements appear in Stats beside the built-in ones.
+The Filamentous Fungi add-on uses this contract for a whole screen: it replaces Colony Detection with its own screen for slime molds and fungi, and its measurements appear in Stats beside the built-in ones.
 
 ## Keeping the window responsive
 

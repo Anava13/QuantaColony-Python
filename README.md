@@ -79,4 +79,4 @@ If you use QuantaColony in your work, please cite:
 
 ## Who made it
 
-Alejandro Navarro, PhD, a geneticist. QuantaColony began in 2017 as a MATLAB application for my dissertation at UC Riverside. I designed the Python version and led its development, using Claude for AI-directed software development. More of my work is on my [portfolio](https://alejandronavarrogenetics.showit.site).
+I am Alejandro Navarro, PhD, a geneticist. QuantaColony began in 2017 as a MATLAB application for my dissertation at UC Riverside. I designed the Python version and led its development. My [portfolio](https://alejandronavarrogenetics.showit.site) holds my other work.
